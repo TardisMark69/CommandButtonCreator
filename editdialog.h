@@ -71,6 +71,7 @@ private:
     QComboBox *m_color;
     QComboBox *m_page;
     QCheckBox *m_confirm;
+    QCheckBox *m_closeAfter;      // Terminal window mode only
     QListWidget *m_lint;
     QPushButton *m_vault;
     QLabel *m_vaultNote;

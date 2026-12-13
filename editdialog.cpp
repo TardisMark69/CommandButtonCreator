@@ -170,6 +170,13 @@ EditDialog::EditDialog(const ButtonSpec &spec, const QStringList &pageNames, int
     m_confirm->setChecked(spec.confirm);
     m_confirm->setToolTip(QStringLiteral("Show a “Run …?” question first. Good for buttons "
                                          "you'd hate to press by accident."));
+    m_closeAfter = new QCheckBox(
+        QStringLiteral("Close Command Button Creator after I press Enter"));
+    m_closeAfter->setChecked(spec.closeAppAfter);
+    m_closeAfter->setToolTip(QStringLiteral(
+        "Terminal window buttons only. When the command has finished and you "
+        "press Enter in its window, the window closes and so does this program. "
+        "Not done for a Test run."));
     auto *lookRow = new QHBoxLayout;
     lookRow->setContentsMargins(0, 0, 0, 0);
     lookRow->addWidget(new QLabel(QStringLiteral("Color:")));
@@ -216,6 +223,7 @@ EditDialog::EditDialog(const ButtonSpec &spec, const QStringList &pageNames, int
     form->addRow(QString(), commandTools);
     form->addRow(QStringLiteral("Status light:"), statusRow);
     form->addRow(QString(), lookRow);
+    form->addRow(QString(), m_closeAfter);
     form->addRow(QStringLiteral("Checker:"), m_lint);
     form->addRow(QString(), checkerHead);
 
@@ -297,6 +305,7 @@ ButtonSpec EditDialog::spec() const
     b.statusCheck = m_status->text().trimmed();
     b.color = m_color->currentData().toString();
     b.confirm = m_confirm->isChecked();
+    b.closeAppAfter = m_closeAfter->isChecked() && b.mode == RunMode::Terminal;
     b.sanitize();
     return b;
 }
@@ -308,7 +317,12 @@ int EditDialog::page() const
 
 void EditDialog::updateModeHint()
 {
-    m_modeHint->setText(RunModes::summary(RunModes::fromKey(m_mode->currentData().toString())));
+    const RunMode mode = RunModes::fromKey(m_mode->currentData().toString());
+    m_modeHint->setText(RunModes::summary(mode));
+    // Only a Terminal window waits for Enter, so only it can close the
+    // program afterwards.
+    if (m_closeAfter)
+        m_closeAfter->setEnabled(mode == RunMode::Terminal);
 }
 
 void EditDialog::relint()

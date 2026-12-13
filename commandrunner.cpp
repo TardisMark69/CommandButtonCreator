@@ -5,6 +5,7 @@
 #include "secretstore.h"
 #include "terminallauncher.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -164,7 +165,7 @@ void CommandRunner::startTerminal(RunRecord &r, const ButtonSpec &b)
     }
     // The command runs in a ( subshell ) so that `exit`, a trailing &, or a
     // comment on its last line can't swallow the closing message.
-    const QString script =
+    QString script =
         QStringLiteral("printf '\\033]0;%s\\007' \"$CBC_LABEL\"\n"
                        "(\n%1\n)\n"
                        "__cbc_rc=$?\n"
@@ -172,6 +173,27 @@ void CommandRunner::startTerminal(RunRecord &r, const ButtonSpec &b)
                        "press Enter to close ──\\033[0m\\n' \"$CBC_LABEL\" \"$__cbc_rc\"\n"
                        "read -r __cbc_wait\n")
             .arg(b.command);
+
+    // Dec 13 2026: "Close Command Button Creator after I press Enter". After
+    // Enter, the script creates a small signal file; this program sees it
+    // (checkCloseSignals) and closes itself the normal way, saving as usual.
+    // Not for a Test run from the Edit dialog — that would close the dialog
+    // you are working in.
+    if (b.closeAppAfter && !r.test) {
+        const QString flag = QDir(QDir::tempPath()).filePath(
+            QStringLiteral("cbc-close-%1-%2")
+                .arg(QCoreApplication::applicationPid()).arg(r.id));
+        QFile::remove(flag);
+        script += QStringLiteral("touch -- '%1'\n").arg(flag);
+        m_closeSignals << flag;
+        if (!m_closeWatch) {
+            m_closeWatch = new QTimer(this);
+            m_closeWatch->setInterval(500);
+            connect(m_closeWatch, &QTimer::timeout,
+                    this, &CommandRunner::checkCloseSignals);
+        }
+        m_closeWatch->start();
+    }
     QProcess p;
     p.setProgram(term.path);
     p.setArguments(TerminalLauncher::arguments(term.id, script));
@@ -184,6 +206,20 @@ void CommandRunner::startTerminal(RunRecord &r, const ButtonSpec &b)
         return;
     }
     r.note = QStringLiteral("opened in %1").arg(term.name);
+}
+
+void CommandRunner::checkCloseSignals()
+{
+    for (const QString &flag : std::as_const(m_closeSignals)) {
+        if (!QFile::exists(flag))
+            continue;
+        for (const QString &f : std::as_const(m_closeSignals))
+            QFile::remove(f);
+        m_closeSignals.clear();
+        m_closeWatch->stop();
+        emit quitRequested();
+        return;
+    }
 }
 
 void CommandRunner::startOutput(RunRecord &r, const ButtonSpec &b)

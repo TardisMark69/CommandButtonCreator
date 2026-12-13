@@ -46,6 +46,7 @@ HEADERS += \
     commandlinter.h \
     terminallauncher.h \
     commandrunner.h \
+    CtrlTooltips.h \
     statusmonitor.h \
     theme.h \
     commandbutton.h \

@@ -27,6 +27,7 @@
 
 class QProcess;
 class SecretStore;
+class QTimer;
 
 struct RunRecord {
     quint64 id = 0;
@@ -93,12 +94,16 @@ signals:
     void runUpdated(quint64 id);
     void runFinished(quint64 id);
     void historyChanged();
+    // Dec 13 2026: a Terminal-window button with "Close Command Button
+    // Creator after I press Enter" ticked has ended and Enter was pressed.
+    void quitRequested();
 
 private:
     void startTerminal(RunRecord &r, const ButtonSpec &b);
     void startOutput(RunRecord &r, const ButtonSpec &b);
     void startBackground(RunRecord &r, const ButtonSpec &b);
     void finish(quint64 id);
+    void checkCloseSignals();
     void trimHistory();
     QProcessEnvironment environment(const ButtonSpec &b) const;
 
@@ -108,6 +113,10 @@ private:
     QHash<quint64, RunRecord> m_records;
     QList<quint64> m_order;
     QHash<quint64, QPointer<QProcess>> m_processes;
+    // Files the terminal script creates after Enter, for buttons that close
+    // the program; looked for twice a second while any are outstanding.
+    QStringList m_closeSignals;
+    QTimer *m_closeWatch = nullptr;
 };
 
 #endif // COMMANDRUNNER_H

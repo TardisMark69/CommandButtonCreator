@@ -3,6 +3,7 @@
 // One-press buttons for the shell commands you'd otherwise type.
 // Created by Mark Mcdougal, March 5, 2026. Version 2.0, November 2026.
 #include "apppaths.h"
+#include "CtrlTooltips.h"   // Dec 2026: tooltips only while Ctrl is held
 #include "appsettings.h"
 #include "mainwindow.h"
 #include "theme.h"
@@ -21,6 +22,10 @@ int main(int argc, char *argv[])
     QGuiApplication::setDesktopFileName(QStringLiteral("commandbuttoncreator"));
     QApplication::setWindowIcon(Theme::appIcon());
     Theme::apply(app, AppSettings::zoomPt());
+
+    // Tooltips everywhere appear only while Ctrl is held (CtrlTooltips.h,
+    // the same as TardisChat). Installed before any window exists.
+    app.installEventFilter(new CtrlTooltips(&app));
 
     // One copy at a time, so two windows can't overwrite each other's saves.
     QLockFile lock(AppPaths::lockFile());

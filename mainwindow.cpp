@@ -204,6 +204,9 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_runner, &CommandRunner::runStarted, this, &MainWindow::onRunStarted);
     connect(m_runner, &CommandRunner::runFinished, this, &MainWindow::onRunFinished);
     connect(m_runner, &CommandRunner::historyChanged, this, &MainWindow::updateStatusBar);
+    // Dec 13 2026: a button set to close the program after Enter. close()
+    // goes through closeEvent, so the window layout and buttons are saved.
+    connect(m_runner, &CommandRunner::quitRequested, this, [this] { close(); });
     connect(m_status, &StatusMonitor::statusChanged, this, [this](const QString &id) {
         if (CommandButton *b = buttonWidget(id))
             b->setStatus(m_status->info(id));
@@ -887,7 +890,8 @@ void MainWindow::editButton(const QString &id)
     }
     if (edited.label != spec.label || edited.command != spec.command || edited.mode != spec.mode
         || edited.confirm != spec.confirm || edited.color != spec.color
-        || edited.statusCheck != spec.statusCheck)
+        || edited.statusCheck != spec.statusCheck
+        || edited.closeAppAfter != spec.closeAppAfter)   // Dec 13 2026
         m_store->updateButton(edited, QStringLiteral("Edit “%1”").arg(edited.label));
     if (newPage != page)
         m_tabs->setCurrentIndex(newPage);

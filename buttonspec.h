@@ -56,6 +56,9 @@ struct ButtonSpec {
     QString command;
     RunMode mode = RunMode::Terminal;
     bool    confirm = false;    // ask "Run …?" first
+    // Dec 13 2026, Terminal window mode only: after the command ends and
+    // Enter is pressed in its window, close Command Button Creator too.
+    bool    closeAppAfter = false;
     QString color = QStringLiteral("blue");
     QString statusCheck;        // optional: exit 0 = green light
     QRect   geometry{20, 20, DefaultWidth, DefaultHeight};

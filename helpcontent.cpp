@@ -118,7 +118,8 @@ shaky drag can never move one.</p>
     // ===================================================================
     add("mainwindow", "", "The main window",
         {QStringLiteral("window"), QStringLiteral("toolbar"), QStringLiteral("menus"),
-         QStringLiteral("status bar"), QStringLiteral("layout of the screen")},
+         QStringLiteral("status bar"), QStringLiteral("layout of the screen"),
+         QStringLiteral("tooltips"), QStringLiteral("ctrl")},
         R"HTML(
 <h1>The main window</h1>
 <ul>
@@ -140,6 +141,13 @@ buttons, how many commands are running, and a yellow
 </ul>
 <p>The window can be resized, minimized and maximized, and remembers its size and
 position.</p>
+<h2>Tooltips: hold Ctrl</h2>
+<p>The little explanations that pop up over buttons, boxes and menu entries only
+appear while you hold <span class="key">Ctrl</span>, the same as in TardisChat.
+Rest the mouse on something and press <span class="key">Ctrl</span> to see its
+tooltip at once; move to something else with <span class="key">Ctrl</span> still
+held to see that one; let go and it disappears. Without
+<span class="key">Ctrl</span> nothing pops up in your way.</p>
 )HTML");
 
     add("button", "mainwindow", "Reading a button",
@@ -240,6 +248,12 @@ appearing.</li>
 that terminal. To keep it running use <a href="topic:mode_background">Background</a>.</li>
 <li>Which terminal program is used is set in
 <a href="topic:preferences">Preferences</a> (GNOME Terminal on Pop!_OS).</li>
+<li><b>Close Command Button Creator after I press Enter</b> — tick this in the
+<a href="topic:editing">Edit dialog</a> for a button you run once and are then
+done with (for example an update). When the command has finished and you press
+<span class="key">Enter</span>, the terminal window closes and so does Command
+Button Creator, saving everything as it does when you close it yourself. It
+is not done for <b>▶ Test run</b>.</li>
 </ul>
 )HTML");
 
@@ -374,6 +388,8 @@ cursor (correctly, even inside single quotes), so you never paste a token.</li>
 <li><b>Status light</b> — optional; see <a href="topic:statuslights">Status lights</a>.
 <b>Try</b> tests it.</li>
 <li><b>Color</b>, <b>Page</b>, <b>Ask before running</b>.</li>
+<li><b>Close Command Button Creator after I press Enter</b> — Terminal window
+buttons only; see <a href="topic:mode_terminal">Terminal window mode</a>.</li>
 <li><b>Checker</b> — see <a href="topic:checker">The command checker</a>. If it finds a
 typed-in secret, <b>🔑 Move to vault</b> appears.</li>
 </ul>
@@ -685,6 +701,7 @@ automatically.</p>
 <table border="1" cellspacing="0">
 <tr><th>Keys</th><th>Does</th></tr>
 <tr><td>F1</td><td>Help</td></tr>
+<tr><td>Hold Ctrl</td><td>Show the tooltip of whatever the mouse is on</td></tr>
 <tr><td>Tab, then Enter or Space</td><td>Move between buttons; run the one with the dotted ring</td></tr>
 <tr><td>Menu key</td><td>Right-click menu for the button with the dotted ring</td></tr>
 <tr><td>Ctrl+N</td><td>New button</td></tr>

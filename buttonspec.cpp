@@ -118,6 +118,8 @@ QJsonObject ButtonSpec::toJson() const
     o.insert(QStringLiteral("command"), command);
     o.insert(QStringLiteral("mode"), RunModes::key(mode));
     o.insert(QStringLiteral("confirm"), confirm);
+    if (closeAppAfter)
+        o.insert(QStringLiteral("closeAppAfter"), true);
     o.insert(QStringLiteral("color"), color);
     if (!statusCheck.isEmpty())
         o.insert(QStringLiteral("statusCheck"), statusCheck);
@@ -181,6 +183,7 @@ ButtonSpec ButtonSpec::fromJson(const QJsonObject &o, QStringList *warnings)
     b.statusCheck = readString(o, "statusCheck", MaxStatusCheck, who, warnings);
     b.mode  = RunModes::fromKey(o.value(QStringLiteral("mode")).toString(), RunMode::Terminal);
     b.confirm = o.value(QStringLiteral("confirm")).toBool(false);
+    b.closeAppAfter = o.value(QStringLiteral("closeAppAfter")).toBool(false);
     b.color = Swatches::byKey(o.value(QStringLiteral("color")).toString()).key;
     b.geometry = QRect(readInt(o, "x", 20), readInt(o, "y", 20),
                        readInt(o, "width", DefaultWidth), readInt(o, "height", DefaultHeight));
